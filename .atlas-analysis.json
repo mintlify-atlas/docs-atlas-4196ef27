@@ -1,0 +1,84 @@
+{
+  "projectType": "saas",
+  "projectName": "Chatwoot Custom",
+  "projectDescription": "A customized Chatwoot customer support platform with an integrated ElevenLabs AI Voice Assistant that lets visitors start real-time voice calls from the chat widget, with transcripts automatically posted to conversations.",
+  "theme": "luma",
+  "primaryColor": "#1f93ff",
+  "lightColor": "#e8f4ff",
+  "darkColor": "#0a5fa3",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "quickstart",
+              "deployment"
+            ]
+          },
+          {
+            "group": "Voice Agent",
+            "pages": [
+              "voice-agent/overview",
+              "voice-agent/configuration",
+              "voice-agent/transcripts",
+              "voice-agent/troubleshooting"
+            ]
+          },
+          {
+            "group": "Widget Integration",
+            "pages": [
+              "widget/embedding",
+              "widget/customization",
+              "widget/session-management"
+            ]
+          },
+          {
+            "group": "Customization",
+            "pages": [
+              "customization/overview",
+              "customization/backend",
+              "customization/frontend",
+              "customization/build"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Widget API",
+            "pages": [
+              "api/inbox-config",
+              "api/voice-transcript",
+              "api/conversations",
+              "api/contacts"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "ElevenLabs AI Voice Assistant integrated directly into the Chatwoot chat widget",
+    "Per-inbox voice agent configuration via the Chatwoot dashboard (no env vars needed)",
+    "Voice call transcripts automatically posted to Chatwoot conversations as messages",
+    "Overlay architecture — all customizations isolated in custom/ directory, never modifying upstream Chatwoot files",
+    "Soft chat exit without iframe reload, preserving host-page integrations",
+    "Docker-based deployment with multi-stage Vite build for the widget bundle",
+    "Support for both public and private ElevenLabs agents via CDN-loaded web component"
+  ],
+  "publicApiSurface": [
+    "GET /api/v1/widget/conversations/inbox_config — returns voice agent flags, provider, and agent ID for a given inbox",
+    "POST /api/v1/widget/conversations/voice_transcript — appends a voice call transcript turn to the current conversation",
+    "GET /api/v1/widget/conversations/voice_signed_url — returns a signed URL for private voice agent sessions",
+    "ElevenLabsVoiceButton Vue component — mic button rendered in ChatInputWrap when voice agent is enabled",
+    "voiceAgentConfig Vuex module — fetches and exposes inbox voice agent settings to widget components",
+    "contacts/softExitChat Vuex action — clears session state without iframe reload",
+    "./build.sh [agent_id] [voice_id] [agent_name] [tag] — builds the Docker image with baked widget assets"
+  ]
+}

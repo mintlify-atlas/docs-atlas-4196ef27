@@ -1,81 +1,159 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
-icon: 'rocket'
+title: "Get started with Chatwoot Custom"
+description: "Run Chatwoot Custom locally with Docker Compose, create your first inbox, and activate the ElevenLabs voice agent in under ten minutes."
+keywords: ["chatwoot", "quickstart", "docker", "voice agent", "setup", "elevenlabs"]
 ---
 
-## Get started in three steps
+This guide walks you through running Chatwoot Custom on your own machine, creating a web widget inbox, and wiring up the ElevenLabs voice agent so visitors can start voice conversations from the chat widget.
 
-Get your documentation site running locally and make your first customization.
+<Note>
+  You need an ElevenLabs account with a Conversational AI agent to use the voice features. The chat widget works without one — voice is optional.
+</Note>
 
-### Step 1: Set up your local environment
+## Prerequisites
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+Before you start, make sure you have:
 
-### Step 2: Deploy your changes
+- **Docker Desktop** installed and running — [docker.com](https://docker.com)
+- **Git** to clone the repository
+- **8 GB RAM** free (the Vite widget bundle is large)
+- **10 GB free disk space** for the image and volumes
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+## Setup
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+<Steps>
+  <Step title="Clone the repository">
+    Clone the repo and move into the project directory:
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+    ```bash
+    git clone <your-repo-url>
+    cd chatwoot-custom-master
+    ```
+  </Step>
 
-### Step 3: Go live
+  <Step title="Copy the environment template">
+    Copy `.env.example` to `.env` and fill in the required values:
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+    ```bash
+    cp .env.example .env
+    ```
+
+    Open `.env` in a text editor and set at minimum:
+
+    | Variable | What to put |
+    |---|---|
+    | `FRONTEND_URL` | `http://localhost:3000` for local testing, or your public domain |
+    | `SECRET_KEY_BASE` | A long random string — generate one (see below) |
+    | `POSTGRES_PASSWORD` | A strong password for the database |
+    | `REDIS_PASSWORD` | A strong password for Redis; also update `REDIS_URL` to match |
+
+    Generate a `SECRET_KEY_BASE`:
+
+    ```bash
+    docker run --rm chatwoot/chatwoot:latest rails secret
+    ```
+
+    Paste the output into `.env`.
+
+    <Warning>
+      Never reuse the example value in production. A weak or shared `SECRET_KEY_BASE` allows session forgery.
+    </Warning>
+  </Step>
+
+  <Step title="Pull the pre-built image or build locally">
+    **Option A — Pre-built image (fastest)**
+
+    Pull the image from Docker Hub so Compose can use it without building:
+
+    ```bash
+    docker pull jatin4002/chatwoot-custom:latest
+    ```
+
+    The `docker-compose.yaml` already references `jatin4002/chatwoot-custom:latest`, so no further changes are needed.
+
+    **Option B — Build locally**
+
+    If you want to modify the code or bake in a specific ElevenLabs agent ID at build time, run the build script instead:
+
+    ```bash
+    ./build.sh
+    ```
+
+    You can also pass a custom agent ID, voice ID, agent name, and image tag:
+
+    ```bash
+    ./build.sh agent_XXXXXXX voice_YYYYYYY "My Agent" latest
+    ```
+
+    The build takes 5–15 minutes depending on your machine. If it exits with code 139 (SIGSEGV), the build ran out of memory.
+
+    <Note>
+      When building locally, update the `image:` line in `docker-compose.yaml` under `rails` and `sidekiq` to `chatwoot-custom:latest` and remove any `build:` block.
+    </Note>
+  </Step>
+
+  <Step title="Start the services">
+    Bring up all four services (postgres, redis, rails, sidekiq) in the background:
+
+    ```bash
+    docker compose up -d
+    ```
+  </Step>
+
+  <Step title="Open the dashboard and create your admin account">
+    Wait about 60 seconds for Rails to run migrations, then open:
+
+    ```
+    http://localhost:3000
+    ```
+
+    The first visit shows an account-setup screen. Create your admin user and log in.
+  </Step>
+
+  <Step title="Create a web widget inbox">
+    In the Chatwoot dashboard:
+
+    1. Go to **Settings → Inboxes → Add Inbox**
+    2. Choose **Website**
+    3. Enter a name and your website URL
+    4. Complete the wizard
+
+    You'll land on the inbox's configuration page, where you can copy the embed script to add to your site.
+  </Step>
+
+  <Step title="Enable the voice agent">
+    Still on the inbox's **Configuration** tab:
+
+    1. Scroll to the **Voice Agent** section
+    2. Toggle **Enable Voice Agent** on
+    3. Set **Provider** to `elevenlabs`
+    4. Leave **API Key** blank if your ElevenLabs agent is set to Public access; paste the key only for Private agents
+    5. Paste your **Agent ID** — copy it from the ElevenLabs dashboard URL:
+       ```
+       https://elevenlabs.io/app/conversational-ai/agents/agent_XXXXXXX
+       ```
+       Use the `agent_XXXXXXX` portion only
+    6. Click **Save Voice Agent Settings**
+
+    The microphone button appears in the widget the next time a visitor opens it.
+
+    <Warning>
+      Voice and microphone features require HTTPS in production browsers. `http://localhost:3000` works for local testing, but any public deployment must be served over HTTPS. Use ngrok, cloudflared, or your own domain with TLS.
+    </Warning>
+  </Step>
+</Steps>
 
 ## Next steps
 
-Now that you have your docs running, explore these key features:
+- **Embed the widget** — copy the script from **Settings → Inboxes → your inbox → Configuration** and paste it before `</body>` on your website
+- **Tail the logs** — `docker compose logs -f rails` shows Rails output in real time
+- **Restart after config changes** — `docker compose restart rails` picks up changes without a full rebuild
 
-<CardGroup cols={2}>
+## Troubleshooting
 
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
-</CardGroup>
-
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>
+| Symptom | Fix |
+|---|---|
+| Call button doesn't appear | Toggle off → save → toggle on → save. Then close and reopen the widget bubble. |
+| Call connects then drops in ~3 s | ElevenLabs free-tier quota (~15 min/month) is exhausted. Check usage at elevenlabs.io/app/usage. |
+| `missing_permissions: convai_write` in logs | Your ElevenLabs API key needs "ElevenAgents → Write" permission. Edit the key in the ElevenLabs dashboard. |
+| Voice transcript not appearing | Run `docker compose logs rails` and search for `voice_transcript`. A 500 error will include the details. |

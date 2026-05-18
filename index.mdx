@@ -1,133 +1,61 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
-icon: 'star'
+title: "Chatwoot Custom: AI Voice Assistant for Live Chat"
+description: "Chatwoot Custom adds ElevenLabs AI voice calls to your Chatwoot widget. Visitors speak to an AI agent and every turn appears as a message in the conversation."
 ---
 
-## Setting up
+Chatwoot Custom is a production-ready overlay on top of the open-source Chatwoot customer support platform. It adds a microphone button to the chat widget that connects visitors to an ElevenLabs Conversational AI agent — and every spoken turn is automatically posted into the Chatwoot conversation so your support team sees the full context.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Quick Start" icon="rocket" href="/quickstart">
+    Get your instance running in under 10 minutes using Docker Compose
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Voice Agent Setup" icon="microphone" href="/voice-agent/configuration">
+    Configure your ElevenLabs agent per inbox from the Chatwoot dashboard
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Widget Embedding" icon="code" href="/widget/embedding">
+    Add the chat widget with voice support to any website in one script tag
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="API Reference" icon="rectangle-terminal" href="/api/inbox-config">
+    Explore the widget API endpoints for voice config and transcripts
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## How it works
 
-Everything you need to create world-class documentation.
+Chatwoot Custom keeps all modifications isolated in a `custom/` directory — upstream Chatwoot files are never touched. This means you can pull new Chatwoot releases without merge conflicts.
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+<Steps>
+  <Step title="Deploy with Docker">
+    Pull the pre-built image or build locally with `./build.sh`. A single `docker compose up -d` brings up Rails, Sidekiq, PostgreSQL, and Redis.
+  </Step>
+  <Step title="Create a web widget inbox">
+    In the Chatwoot dashboard, go to **Settings → Inboxes → Add Inbox → Website** and complete the setup wizard.
+  </Step>
+  <Step title="Enable the voice agent">
+    Open the inbox **Configuration** tab, scroll to **Voice Agent**, toggle it on, and paste your ElevenLabs Agent ID.
+  </Step>
+  <Step title="Embed the widget">
+    Copy the one-line `<script>` snippet from the inbox configuration and paste it before `</body>` on your website. The voice button appears automatically.
+  </Step>
+</Steps>
 
-## Make your content agent ready
+## Key features
 
-Make your docs work for humans and AI agents alike.
+<CardGroup cols={2}>
+  <Card title="Per-inbox voice config" icon="sliders" href="/voice-agent/configuration">
+    Each inbox has its own ElevenLabs agent ID and provider settings — no environment variables needed at runtime
+  </Card>
+  <Card title="Automatic transcripts" icon="file-lines" href="/voice-agent/transcripts">
+    Every voice turn is posted as a message in the Chatwoot conversation, visible to agents in real time
+  </Card>
+  <Card title="Overlay architecture" icon="layer-group" href="/customization/overview">
+    All customizations live in `custom/` — safe to upgrade Chatwoot without conflicts
+  </Card>
+  <Card title="Soft session exit" icon="arrow-right-from-bracket" href="/widget/session-management">
+    Chat exit resets state without reloading the iframe, preserving host-page integrations
+  </Card>
+</CardGroup>
 
-<Columns cols={2}>
-  <Card
-    title="Prompt component"
-    icon="robot"
-    href="/agent-ready/prompt"
-  >
-    Embed shareable AI prompts readers can copy or open in Cursor.
-  </Card>
-  <Card
-    title="Visibility"
-    icon="eye"
-    href="/agent-ready/visibility"
-  >
-    Show different content to humans and agents reading your docs.
-  </Card>
-  <Card
-    title="Contextual menu"
-    icon="bolt"
-    href="/agent-ready/contextual"
-  >
-    Give readers one-click access to Claude, ChatGPT, Cursor, and more.
-  </Card>
-  <Card
-    title="AI coding tools"
-    icon="wand-magic-sparkles"
-    href="/ai-tools/claude-code"
-  >
-    Set up Claude Code, Cursor, or Windsurf with Mintlify's skill.
-  </Card>
-</Columns>
-
-## Need inspiration?
-
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<Note>
+  Voice features require HTTPS. Microphone access is blocked by browsers on plain HTTP origins outside of `localhost`. Use a tunnel such as ngrok or deploy behind your domain's SSL certificate for live testing.
+</Note>
